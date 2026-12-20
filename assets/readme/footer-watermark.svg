@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 165" width="1200" height="165" role="img" aria-label="ARYN ZYQOR Official Watermark Footer">
+  <defs>
+    <linearGradient id="fBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#05070D"/>
+      <stop offset="50%" stop-color="#120B17"/>
+      <stop offset="100%" stop-color="#070B14"/>
+    </linearGradient>
+    <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#22D3EE" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="wave2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#EF4444" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.28"/>
+    </linearGradient>
+    <clipPath id="footClip">
+      <rect width="1200" height="165" rx="18" ry="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#footClip)">
+    <rect width="1200" height="165" fill="url(#fBg)"/>
+
+    <!-- Large Translucent Watermark -->
+    <text x="600" y="106" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.045" font-family="Segoe UI, Arial, sans-serif" font-size="88" font-weight="900" letter-spacing="18">
+      ARYN ZYQOR
+    </text>
+
+    <!-- Animated 3D Waves -->
+    <path d="M0 112 Q 200 68 400 108 T 800 108 T 1200 102 L 1200 165 L 0 165 Z" fill="url(#wave2)">
+      <animate attributeName="d"
+        values="M0 112 Q 200 68 400 108 T 800 108 T 1200 102 L 1200 165 L 0 165 Z;
+                M0 104 Q 200 132 400 96 T 800 118 T 1200 96 L 1200 165 L 0 165 Z;
+                M0 112 Q 200 68 400 108 T 800 108 T 1200 102 L 1200 165 L 0 165 Z"
+        dur="7s" repeatCount="indefinite"/>
+    </path>
+
+    <path d="M0 128 Q 220 96 440 128 T 880 124 T 1200 122 L 1200 165 L 0 165 Z" fill="url(#wave1)">
+      <animate attributeName="d"
+        values="M0 128 Q 220 96 440 128 T 880 124 T 1200 122 L 1200 165 L 0 165 Z;
+                M0 120 Q 220 144 440 116 T 880 136 T 1200 116 L 1200 165 L 0 165 Z;
+                M0 128 Q 220 96 440 128 T 880 124 T 1200 122 L 1200 165 L 0 165 Z"
+        dur="5.2s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Foreground VIP Footer Text -->
+    <text x="600" y="64" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="900" letter-spacing="8">
+      ARYN ZYQOR
+    </text>
+    <text x="600" y="90" text-anchor="middle" fill="#FCA5A5" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="3.5">
+      OFFICIAL ARYN APP STORE • POWERED BY ARYN CLOUD
+    </text>
+    <text x="600" y="142" text-anchor="middle" fill="#F8FAFC" fill-opacity="0.88" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="2">
+      Crafted for Speed, Security &amp; Multi-Platform Excellence  •  © 2026 ARYN ZYQOR
+    </text>
+
+    <rect x="0.75" y="0.75" width="1198.5" height="163.5" rx="18" ry="18" fill="none" stroke="#334155" stroke-opacity="0.65" stroke-width="1.5"/>
+  </g>
+</svg>
