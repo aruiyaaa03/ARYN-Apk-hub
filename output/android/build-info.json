@@ -1,0 +1,14 @@
+{
+  "appName": "ARYN App Store",
+  "applicationId": "com.aistudio.arynappstore.zqyra",
+  "version": "1.0.0",
+  "buildNumber": 1,
+  "platform": "android",
+  "buildType": "debug",
+  "signing": "debug.keystore (androiddebugkey)",
+  "fileName": "aryn-app-store-v1.0.0-debug.apk",
+  "buildDate": "2026-12-20T05:32:01Z",
+  "fileSizeBytes": 34046214,
+  "sha256": "e3796fe802d890dbae816dce855cafa75451ef08672d17853576d698672a1837",
+  "releaseNotes": "Includes privacy fixes, Admin Upload/Publish App (APK) & Delete controls, real HTTPS download URL handling, Wishlist/Saved tab, Version History, User App Reports with Admin Reports tab, and GitHub Actions APK build workflow. Debug-signed because release keystore env vars are not configured in this container."
+}

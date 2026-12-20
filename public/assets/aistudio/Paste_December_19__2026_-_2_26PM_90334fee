@@ -1,0 +1,1526 @@
+MASTER DEVELOPMENT PROMPT
+
+ARYN APP STORE
+
+Multi-Platform Application Marketplace & Developer Ecosystem
+
+Brand: ARYN ZYQOR
+Project Name: ARYN APP STORE
+Project Type: Multi-Platform Software Marketplace
+Development Requirement: Complete, Functional, Production-Oriented Application Ecosystem
+
+You are a Senior Full-Stack Engineer, Software Architect, Database Engineer, UI/UX Designer, Mobile Application Developer and Security Engineer.
+
+Your task is to design and build a complete working platform named ARYN APP STORE.
+
+This must not be a simple frontend demo, static website, mockup or non-functional prototype. Build a properly structured application with real authentication, database integration, secure file management, Developer Marketplace, Admin Panel, payment verification, application publishing and download functionality.
+
+Do not omit important features. Do not replace backend functionality with fake buttons or hardcoded demo data.
+
+---
+
+1. PROJECT VISION
+
+ARYN APP STORE is a multi-platform software and application marketplace operated by ARYN ZYQOR.
+
+The platform will allow:
+
+1. Users to discover and download applications.
+2. Developers to publish their own software.
+3. Developers to sell paid applications.
+4. Users to purchase applications.
+5. Admins to manage the entire marketplace.
+6. Developers to manage applications and software versions.
+7. Users to download platform-compatible application packages.
+8. The platform to earn revenue through Developer Membership and 5% commission on successful paid application sales.
+
+The marketplace must support multiple operating systems, not just Android.
+
+Supported platforms:
+
+- Android
+- Windows
+- macOS
+- Linux
+- iOS, subject to distribution restrictions
+- Additional approved platforms in the future
+
+---
+
+2. TECHNOLOGY STACK
+
+Use the following architecture.
+
+Website
+
+- Next.js
+- TypeScript
+- App Router
+- Tailwind CSS
+- Responsive design
+- Secure server-side APIs
+
+Android Application
+
+- React Native
+- TypeScript
+- Android Release APK
+- Shared backend with the website
+
+Backend
+
+- Supabase
+- PostgreSQL
+- Supabase Authentication
+- Supabase Storage
+- Supabase Realtime where appropriate
+- Supabase Edge Functions and/or secure Next.js server-side APIs
+
+Hosting
+
+- Vercel for the Next.js website and supported server-side functionality.
+
+Source Code
+
+- GitHub
+- Monorepo structure
+- GitHub Releases integration for approved application distribution where appropriate.
+
+Use Supabase as the central database and backend infrastructure.
+
+Website and Android Application must use the same user accounts, applications, purchases, notifications and membership records.
+
+---
+
+3. BRANDING & ASSETS
+
+Brand Name: ARYN APP STORE
+
+Brand Owner: ARYN ZYQOR
+
+Logo Reference:
+https://ibb.co.com/fzT64Nhk
+
+Use the supplied logo as the brand identity reference.
+
+IMPORTANT:
+
+- Retrieve the actual image asset from the supplied reference when possible.
+- Do not invent a replacement logo.
+- If the reference page does not provide a usable direct image, request the original image file.
+- Use the official logo consistently throughout the website, Android launcher icon, splash screen, favicon, Admin Panel and application branding.
+- Generate properly sized platform assets from the supplied original image.
+- Preserve the logo's visual identity.
+
+Create:
+
+- Website Logo
+- Favicon
+- Android Launcher Icon
+- Android Splash Screen Logo
+- Admin Panel Brand Logo
+- Developer Dashboard Brand Logo
+- Social Sharing Logo
+
+Do not stretch or distort the logo.
+
+---
+
+4. VISUAL DESIGN
+
+Build a premium, modern software marketplace interface.
+
+Design direction:
+
+- Professional technology marketplace
+- Premium dark/light interface
+- Modern cards
+- Smooth navigation
+- Clear typography
+- Responsive layouts
+- Consistent spacing
+- Accessible buttons and forms
+- Proper loading, empty, success and error states
+
+Provide:
+
+- Light Mode
+- Dark Mode
+- Responsive desktop interface
+- Responsive mobile interface
+
+The website should feel like a professional software distribution platform.
+
+Do not overuse animations or visual effects.
+
+---
+
+5. USER STORE
+
+Create a complete public application marketplace.
+
+Required routes:
+
+/
+/apps
+/apps/[slug]
+/categories
+/free-apps
+/paid-apps
+/android
+/windows
+/macos
+/linux
+/ios
+/search
+/developers
+/developer/[username]
+/login
+/register
+/forgot-password
+/profile
+/my-downloads
+/my-purchases
+/notifications
+/settings
+/support
+/terms
+/privacy
+
+Homepage
+
+Include:
+
+- Hero section
+- Search bar
+- Featured Applications
+- Latest Applications
+- Popular Applications
+- Recently Updated Applications
+- Platform Categories
+- Free Applications
+- Paid Applications
+- Verified Developers
+- Marketplace Statistics
+- Footer
+
+Application Details
+
+Every application detail page should include:
+
+- Application Icon
+- Application Name
+- Developer Name
+- Description
+- Screenshots
+- Supported Platforms
+- Supported Architectures
+- Current Version
+- Release Notes
+- File Size
+- Minimum OS Version
+- Pricing
+- Ratings
+- Reviews
+- Download Count
+- Last Updated
+- Download/Purchase Button
+- Security and verification information where available
+
+Users must log in before downloading.
+
+---
+
+6. MULTI-PLATFORM APPLICATION SUPPORT
+
+The platform must support different application file formats.
+
+Android
+
+- .apk
+- .aab
+
+Windows
+
+- .exe
+- .msi
+- .msix
+- .zip
+
+macOS
+
+- .dmg
+- .pkg
+- .app bundles
+- .zip
+
+Linux
+
+- .AppImage
+- .deb
+- .rpm
+- .flatpak
+- .tar.gz
+- .tar.xz
+
+iOS
+
+- .ipa, subject to valid Apple signing and permitted distribution methods.
+
+Supporting Files and Resources
+
+- .txt
+- .pdf
+- .json
+- .zip
+- Other explicitly approved resource formats.
+
+Do not treat every file as an executable application.
+
+Implement file-type classification:
+
+1. Installable Application
+2. Application Package
+3. Supporting Resource
+4. Documentation
+5. Archive
+
+The accepted formats must be configurable by Admin.
+
+Do not accept dangerous or unsupported files merely because their extension has been renamed.
+
+Validate actual file signatures and platform-specific package metadata.
+
+---
+
+7. MULTI-PLATFORM APPLICATION LISTING
+
+A single software product may have multiple platform builds.
+
+Example:
+
+Application: ARYN Photo Editor
+
+- Android APK
+- Windows x64 EXE
+- Windows ARM64 build
+- macOS build
+- Linux AppImage
+
+All builds should belong to the same Application Listing when they represent the same software product.
+
+Each build must have its own:
+
+- Platform
+- Architecture
+- Version
+- Package Format
+- File Size
+- SHA-256 Hash
+- Minimum OS Version
+- Upload Status
+- Security Scan Status
+- Publication Status
+
+Users must only see compatible download options.
+
+---
+
+8. USER AUTHENTICATION & ACCOUNT SYSTEM
+
+Implement Supabase Authentication.
+
+Features:
+
+- Email and Password Registration
+- Login
+- Logout
+- Password Reset
+- Session Management
+- Profile Management
+- Account Status
+- Secure Role Management
+
+Roles:
+
+- user
+- developer
+- moderator
+- admin
+- super_admin
+
+Never allow users to assign themselves privileged roles.
+
+Admin authorization must be verified server-side.
+
+---
+
+9. DEVELOPER MEMBERSHIP SYSTEM
+
+A registered user can apply to become a Developer.
+
+Two membership options are required.
+
+Plan A: Quarterly Membership
+
+Price: ৳২০০
+
+Duration: ৯০ Days
+
+Type: Recurring renewal by manual payment.
+
+Plan B: Lifetime Membership
+
+Price: ৳৭৯৯
+
+Duration: Lifetime
+
+Type: One-time payment.
+
+Lifetime membership does not expire under normal subscription expiry rules.
+
+Admin may suspend an account for legitimate security, fraud, copyright or policy violations.
+
+Payment Methods
+
+- bKash
+- Nagad
+- Rocket
+- Upay
+
+Initial payment verification must be manual.
+
+Do not claim automatic payment gateway integration without authorized provider API credentials and actual provider support.
+
+Membership Payment Information
+
+Use the following initial payment configuration:
+
+Nagad Number 1:
++8801300530335
+
+Nagad Number 2:
++8801408283592
+
+Upay:
++8801300530335
+
+bKash:
+Currently unavailable.
+
+The bKash method must be configurable and enable/disable capable from the Admin Panel.
+
+All payment numbers must be editable by authorized Admin users.
+
+Never hardcode payment details in multiple frontend components. Read them from a secure, controlled platform settings system.
+
+Membership Payment Workflow
+
+1. User chooses Quarterly or Lifetime Membership.
+2. System displays current payment instructions.
+3. User makes payment manually.
+4. User submits Transaction ID.
+5. User may upload payment screenshot.
+6. Admin verifies the payment.
+7. Membership activates.
+8. User receives notification.
+9. Developer Studio becomes available.
+
+Pending payments must never grant Developer permissions.
+
+Membership Duration Rules
+
+Quarterly:
+
+- 90 days from verified activation.
+- Renewing before expiry extends the existing expiry date by 90 days.
+- Renewing after expiry starts a new period from the new activation date.
+
+Lifetime:
+
+- One-time payment.
+- No ordinary expiry date.
+- Must be recorded as lifetime membership.
+
+---
+
+10. DEVELOPER EXPIRY POLICY
+
+When Quarterly Membership expires:
+
+- New application creation is blocked.
+- New APK/EXE/application upload is blocked.
+- New version upload is blocked.
+- New application publication is blocked.
+- Existing Published Applications remain Published.
+- Existing public listings remain visible.
+- Existing buyers retain purchase access.
+- Existing download entitlements remain valid.
+- Developer can view historical applications.
+- Developer can view sales history.
+- Developer can view earnings history.
+- Developer can renew membership.
+
+Lifetime Developers do not encounter ordinary subscription expiry.
+
+Every upload, publication and version submission must verify membership status server-side.
+
+Do not rely only on frontend button disabling.
+
+---
+
+11. DEVELOPER STUDIO
+
+After successful membership activation, show Developer Studio in the User Panel.
+
+Required routes:
+
+/developer
+/developer/dashboard
+/developer/membership
+/developer/membership/payment
+/developer/apps
+/developer/apps/create
+/developer/apps/[id]
+/developer/apps/[id]/upload
+/developer/apps/[id]/versions
+/developer/apps/[id]/pricing
+/developer/repositories
+/developer/sales
+/developer/earnings
+/developer/payouts
+/developer/analytics
+/developer/reviews
+/developer/settings
+
+Developer features:
+
+- Create Application
+- Edit Own Applications
+- Upload Platform Builds
+- Upload Original Files
+- Manage Versions
+- Select Free/Paid Pricing
+- Submit Applications for Review
+- View Review Status
+- Link GitHub Repositories
+- View Downloads
+- View Sales
+- View Earnings
+- View Reviews
+- Request Payout
+- Manage Developer Profile
+
+Developers must never modify applications owned by other developers.
+
+---
+
+12. APK & MULTI-PLATFORM FILE UPLOAD
+
+Build a professional file upload system.
+
+Mobile Browser
+
+- Select File button
+- Android File Manager integration through browser file picker
+- Select files from Downloads and Files
+- Upload progress
+- Retry failed upload
+- Resume large uploads when supported
+
+Desktop Browser
+
+- Drag and Drop
+- Browse Files
+- Upload Progress
+- Retry
+- Resume where supported
+
+Upload Architecture
+
+Do not send large binary application files through Vercel serverless request bodies.
+
+Use secure direct-to-Supabase Storage upload sessions.
+
+Workflow:
+
+1. User requests upload session.
+2. Backend checks authentication.
+3. Backend checks active membership.
+4. Backend checks developer ownership.
+5. Backend validates allowed file type and size.
+6. Backend creates short-lived signed upload authorization.
+7. Client uploads directly to private Supabase Storage.
+8. Backend verifies upload completion.
+9. Calculate/verify SHA-256.
+10. Extract appropriate package metadata.
+11. Perform security scanning.
+12. Save asset records.
+13. Keep application in Draft/Pending Review until Admin approval.
+
+Original File Integrity
+
+- Never modify original binary.
+- No unnecessary recompression.
+- Record original file name.
+- Record file size.
+- Record SHA-256 hash.
+- Verify uploaded file integrity.
+- Preserve original file for distribution.
+
+Security Checks
+
+Android:
+
+- Package Name
+- Version Name
+- Version Code
+- Minimum SDK
+- Signing Certificate Fingerprint
+
+Windows:
+
+- PE executable metadata
+- Architecture
+- Digital signature information where available
+
+macOS:
+
+- Bundle metadata where available
+- Architecture
+- Signing/notarization information where available
+
+Linux:
+
+- Package format
+- Architecture
+- Package metadata where available
+
+Do not claim that a file is safe merely because its metadata is valid.
+
+---
+
+13. APPLICATION APPROVAL SYSTEM
+
+Developers cannot directly publish their applications.
+
+Workflow:
+
+1. Create Application.
+2. Add metadata.
+3. Upload files.
+4. Complete required information.
+5. Submit for review.
+6. Admin reviews.
+7. Admin approves or rejects.
+8. Approved application becomes Published.
+
+Admin can:
+
+- Approve
+- Reject
+- Request Changes
+- Suspend
+- Unpublish
+- Archive
+
+Store review history and rejection reasons.
+
+---
+
+14. PRICING & PAID APPLICATION MARKETPLACE
+
+Developers may choose:
+
+- Free
+- Paid
+
+Developer sets the price.
+
+Users must purchase paid applications before downloading.
+
+Purchase Workflow
+
+1. User selects paid application.
+2. Purchase request is created.
+3. User chooses a payment method.
+4. User pays manually.
+5. User submits transaction reference.
+6. Admin verifies payment.
+7. Purchase entitlement is granted.
+8. User receives confirmation.
+9. Developer sale is recorded.
+10. Platform commission is calculated.
+
+Do not grant download access before successful verification.
+
+Prevent duplicate purchases, duplicate payment verification and duplicate ledger credits.
+
+---
+
+15. PLATFORM COMMISSION
+
+Final Platform Commission:
+
+5%
+
+Apply only to successful paid application sales.
+
+Do not apply the 5% commission to:
+
+- Developer Membership Fee
+- Free Applications
+- Failed Payments
+
+Example:
+
+Application Price = ৳1,000
+
+Platform Commission = ৳50
+
+Developer Gross Share after commission = ৳950
+
+Use accurate decimal arithmetic.
+
+Snapshot the commission rate at transaction time.
+
+Changing the future commission rate must not modify historical transactions.
+
+Admin may manage the commission setting, but the initial value must be 5%.
+
+---
+
+16. DEVELOPER EARNINGS & PAYOUT
+
+Developer Dashboard must show:
+
+- Total Sales
+- Gross Revenue
+- Platform Commission
+- Net Earnings
+- Available Balance
+- Pending Balance
+- Paid Out
+- Payout History
+
+Developer can submit payout requests.
+
+Admin can:
+
+- Review Payout Request
+- Approve
+- Reject
+- Mark as Paid
+- Record Transaction Reference
+
+Use a transaction-safe financial ledger.
+
+Membership revenue and App Sales revenue must be recorded separately.
+
+Never allow the same earnings to be paid out twice.
+
+---
+
+17. ADMIN CONTROL PANEL
+
+The website must include a complete Admin Panel.
+
+Suggested routes:
+
+/admin
+/admin/dashboard
+/admin/users
+/admin/developers
+/admin/developers/memberships
+/admin/applications
+/admin/applications/review
+/admin/applications/versions
+/admin/categories
+/admin/payments
+/admin/purchases
+/admin/sales
+/admin/commission
+/admin/earnings
+/admin/payouts
+/admin/reviews
+/admin/reports
+/admin/notifications
+/admin/analytics
+/admin/storage
+/admin/audit-logs
+/admin/settings
+
+Dashboard Statistics
+
+- Total Users
+- Total Developers
+- Active Quarterly Members
+- Lifetime Members
+- Expired Memberships
+- Total Applications
+- Published Applications
+- Pending Applications
+- Total Downloads
+- Total Paid Sales
+- Membership Revenue
+- Platform Commission Revenue
+- Developer Earnings
+- Pending Payment Requests
+- Pending Payout Requests
+
+Admin Management
+
+Admin can:
+
+- Manage Users
+- Manage Developers
+- Approve Membership
+- Reject Membership
+- Verify Payments
+- Manage Applications
+- Approve Applications
+- Reject Applications
+- Manage Categories
+- Manage File Formats
+- Manage Payment Numbers
+- Enable/Disable Payment Methods
+- Manage Commission
+- Manage Notifications
+- Manage Payouts
+- View Analytics
+- View Audit Logs
+- Manage System Settings
+
+Admin access must be verified on the server.
+
+Do not create an Admin route that is protected only by frontend visibility.
+
+---
+
+18. ADMIN INITIAL CONFIGURATION
+
+Create a secure first-time Admin setup process.
+
+Initial Admin Email:
+
+aruiyaaa03@gmail.com
+
+Admin Password:
+Read securely from ADMIN_INITIAL_PASSWORD environment variable during controlled initial setup.
+
+IMPORTANT SECURITY RULES:
+
+- Do not put the password in source code.
+- Do not put the password in public configuration.
+- Do not expose it in browser JavaScript.
+- Do not commit it to GitHub.
+- Do not store it in plain text in a database.
+- Do not log passwords.
+- Use Supabase Auth password handling.
+- Require Admin MFA.
+- Force a secure password change during initial account setup if appropriate.
+- Disable public Admin registration.
+- Ensure only authorized Super Admins can grant Admin roles.
+
+Never create an insecure default Admin password.
+
+---
+
+19. PAYMENT SETTINGS
+
+Create an Admin Payment Settings page.
+
+Fields:
+
+- Payment Method
+- Payment Number
+- Account Display Name
+- Enabled/Disabled
+- Instructions
+- Display Order
+
+Initial settings:
+
+Nagad:
++8801300530335
+
+Nagad:
++8801408283592
+
+Upay:
++8801300530335
+
+bKash:
+Disabled / Not Available Right Now.
+
+Admin must be able to change, enable and disable payment methods at any time.
+
+The payment instructions shown to users must be fetched from the current platform settings.
+
+Use separate settings for Developer Membership Payments and Application Purchases if their receiving accounts or instructions differ.
+
+---
+
+20. DATABASE ARCHITECTURE
+
+Create Supabase PostgreSQL migrations.
+
+Required tables:
+
+Identity & Access
+
+- profiles
+- user_roles
+- admin_users
+
+Developer Marketplace
+
+- developer_profiles
+- developer_subscriptions
+- developer_payment_requests
+
+Applications
+
+- categories
+- applications
+- app_versions
+- app_assets
+- app_review_requests
+
+Repositories
+
+- repositories
+
+Purchases & Payments
+
+- purchases
+- payments
+- purchase_entitlements
+
+Financial System
+
+- developer_sales
+- developer_earnings_ledger
+- payout_requests
+- payout_transactions
+
+Other
+
+- downloads
+- reviews
+- notifications
+- user_notifications
+- analytics_events
+- audit_logs
+- platform_settings
+
+All primary keys should use UUID where appropriate.
+
+Use foreign keys, unique constraints, indexes, check constraints, timestamps and appropriate numeric types.
+
+Application Schema Requirements
+
+Applications must support multiple platforms.
+
+Suggested fields:
+
+- id
+- developer_id
+- category_id
+- name
+- slug
+- short_description
+- full_description
+- icon_path
+- banner_path
+- screenshots
+- supported_platforms
+- pricing_type
+- price
+- currency
+- status
+- created_at
+- updated_at
+- published_at
+
+App Versions
+
+- id
+- application_id
+- platform
+- version_name
+- version_code
+- architecture
+- package_format
+- release_notes
+- minimum_os_version
+- target_os_version
+- is_mandatory_update
+- status
+- created_at
+- published_at
+
+App Assets
+
+- id
+- version_id
+- storage_bucket
+- storage_path
+- original_filename
+- file_extension
+- mime_type
+- file_size
+- sha256_hash
+- scan_status
+- upload_status
+- package_metadata
+- created_at
+
+Use JSONB for flexible package metadata where appropriate.
+
+Add appropriate constraints to prevent invalid application builds and duplicate package versions.
+
+---
+
+21. SUPABASE SECURITY & RLS
+
+Enable Row Level Security.
+
+Rules:
+
+- Users can read/update their own permitted profile fields.
+- Users can read their own purchases.
+- Users can read their own payment history.
+- Developers can manage their own applications.
+- Developers cannot modify another developer's applications.
+- Developers cannot approve their own applications.
+- Users cannot approve payments.
+- Users cannot modify roles.
+- Expired Developers cannot create or upload new application builds.
+- Admins can access authorized administrative functions.
+- Moderator permissions must be separate and limited.
+- Private Storage must not be publicly readable.
+- Signed download URLs must be short-lived.
+- Service Role Key must never reach frontend or Android builds.
+
+Write and test actual RLS policies, not just database table definitions.
+
+Use server-side privileged operations with proper authorization checks.
+
+---
+
+22. GITHUB INTEGRATION
+
+Allow Developers to link GitHub repositories.
+
+Support:
+
+- Public Repositories
+- Private Repositories
+- Repository URL
+- Repository Owner
+- Repository Name
+- Release Tag
+- Version Reference
+- Release Information
+
+Private repository credentials must remain server-side.
+
+Use a secure GitHub App or appropriately scoped credential strategy.
+
+Never expose private GitHub tokens in browser or mobile source code.
+
+Do not assume GitHub Releases can replace Supabase Storage in every distribution workflow. Store verified release references and preserve a controlled download/permission system.
+
+---
+
+23. ANDROID USER APPLICATION
+
+Build the actual React Native Android User Application.
+
+Screens:
+
+- Splash
+- Onboarding
+- Login
+- Register
+- Home
+- Search
+- Categories
+- Platform Selection
+- Application Details
+- Download
+- Purchase
+- Payment Submission
+- My Downloads
+- My Purchases
+- Notifications
+- Reviews
+- Profile
+- Settings
+- Support
+
+The Android User Application must not contain the Admin Panel.
+
+It must connect to the same Supabase backend as the website.
+
+The Android application should be installable through a properly signed release APK.
+
+Do not confuse an APK download with an application being officially distributed through Google Play. Follow the applicable Android distribution and installation requirements.
+
+---
+
+24. OUTPUT FOLDER REQUIREMENT
+
+This requirement is mandatory.
+
+Create a root-level folder named:
+
+output/
+
+The final project must include the actual generated Android User Application Release APK in this folder.
+
+Expected structure:
+
+ARYN-APP-STORE/
+|
+|-- apps/
+|   |-- web/
+|   |-- mobile/
+|
+|-- packages/
+|   |-- shared-types/
+|   |-- validation/
+|   |-- api-client/
+|
+|-- supabase/
+|   |-- migrations/
+|   |-- functions/
+|   |-- seed.sql
+|
+|-- docs/
+|   |-- ARCHITECTURE.md
+|   |-- DATABASE.md
+|   |-- API.md
+|   |-- SECURITY.md
+|   |-- BUILD-GUIDE.md
+|
+|-- output/
+|   |-- android/
+|   |   |-- aryn-app-store-user-v1.0.0.apk
+|   |   |-- build-info.json
+|   |
+|   |-- windows/
+|   |   |-- build-info.json
+|   |
+|   |-- macos/
+|   |   |-- build-info.json
+|   |
+|   |-- linux/
+|   |   |-- build-info.json
+|   |
+|   |-- README.md
+|
+|-- .env.example
+|-- package.json
+|-- README.md
+|-- LICENSE
+
+Android APK Build
+
+Build an actual Release APK.
+
+Requirements:
+
+- React Native Android Release Build
+- Correct application ID
+- Correct application version
+- Proper signing configuration
+- No debug-only configuration
+- No development server dependency
+- Real Supabase integration
+- Working user authentication
+- Working marketplace screens
+- Working API integration
+
+Place the generated APK at:
+
+output/android/aryn-app-store-user-v1.0.0.apk
+
+Generate build-info.json containing:
+
+- App Name
+- Version
+- Build Number
+- Platform
+- Build Type
+- Build Date
+- SHA-256 Hash
+- File Size
+
+Do not create a fake APK, rename an unrelated APK or provide a placeholder file.
+
+Other Platform Builds
+
+When the build environment supports them, create real installable Windows, macOS and Linux builds in their respective output folders.
+
+If the environment does not support a particular operating system build, document the required build environment and exact build commands.
+
+Never claim an executable was generated when it was not.
+
+---
+
+25. API STRUCTURE
+
+Implement authenticated APIs for:
+
+Authentication:
+
+- Register
+- Login
+- Logout
+- Session
+
+Developer:
+
+- Apply
+- Membership
+- Membership Payment
+- Renew Membership
+
+Applications:
+
+- Create
+- Edit
+- List
+- Details
+- Submit
+- Approve
+- Reject
+- Suspend
+
+Uploads:
+
+- Create Upload Session
+- Complete Upload
+- Check Upload Status
+- Verify File Metadata
+
+Purchases:
+
+- Create Purchase
+- Submit Payment
+- Verify Payment
+- Grant Entitlement
+
+Financial:
+
+- Sales
+- Earnings
+- Payout Requests
+- Payout Approval
+- Payout Rejection
+
+Admin:
+
+- User Management
+- Developer Management
+- Payment Settings
+- Commission Settings
+- Application Review
+- Analytics
+- Audit Logs
+
+All privileged APIs must enforce authorization on the server.
+
+---
+
+26. NOTIFICATION SYSTEM
+
+Create in-app notifications for:
+
+- Successful Registration
+- Developer Application Submitted
+- Membership Payment Submitted
+- Membership Approved
+- Membership Rejected
+- Membership Expiring
+- Membership Expired
+- Membership Renewed
+- Application Submitted
+- Application Approved
+- Application Rejected
+- New Version Published
+- Purchase Successful
+- Payment Rejected
+- Payout Requested
+- Payout Approved
+- Payout Rejected
+- Important Admin Announcements
+
+Use Supabase Realtime where useful.
+
+---
+
+27. ANALYTICS
+
+Admin Analytics:
+
+- Total Users
+- Daily/Monthly Active Users
+- Total Developers
+- Membership Revenue
+- Application Sales
+- Platform Commission
+- Total Downloads
+- Platform-wise Distribution
+- Popular Applications
+- Top Developers
+- Payment Statistics
+
+Developer Analytics:
+
+- Application Downloads
+- Application Views
+- Paid Sales
+- Conversion Metrics
+- Reviews
+- Revenue
+- Commission
+- Payout History
+
+Protect private financial information with proper authorization.
+
+---
+
+28. SECURITY REQUIREMENTS
+
+Implement:
+
+- Supabase RLS
+- Server-side authorization
+- Admin MFA
+- Rate Limiting
+- Input Validation
+- Secure File Upload
+- SHA-256 Verification
+- Malware Scanning
+- File Signature Validation
+- Signed Storage URLs
+- Private Storage Buckets
+- Secure Payment Verification
+- Duplicate Transaction Protection
+- Transaction-safe Financial Ledger
+- Audit Logging
+- Secure Environment Variables
+- Secure GitHub Integration
+- Backup and Recovery Strategy
+
+Do not expose:
+
+- Supabase Service Role Key
+- Admin Password
+- Private GitHub Tokens
+- Signing Keystore Passwords
+- Private API Credentials
+
+Never put secrets in the frontend, Android application, Git repository or public environment variables.
+
+---
+
+29. TERMS & POLICY
+
+Create Terms of Service and Privacy Policy covering:
+
+- Developer Responsibilities
+- Application Ownership
+- Copyright
+- Malware and Security
+- Prohibited Applications
+- User Purchases
+- Refund Policy
+- Developer Membership
+- Quarterly Membership
+- Lifetime Membership
+- Subscription Expiry
+- Developer Earnings
+- Platform Commission
+- Payouts
+- Account Suspension
+- Content Moderation
+- Data Privacy
+
+Do not promise refunds or legal protections that have not been configured and reviewed.
+
+---
+
+30. DEVELOPMENT PHASES
+
+Build in the following order.
+
+Phase 1:
+
+- Project Setup
+- GitHub Monorepo
+- Next.js
+- React Native
+- Supabase
+- Database Migrations
+- Authentication
+- RLS
+
+Phase 2:
+
+- Public Store
+- Application Categories
+- Search
+- Application Details
+- User Dashboard
+
+Phase 3:
+
+- Developer Membership
+- Quarterly Plan
+- Lifetime Plan
+- Payment Submission
+- Admin Verification
+
+Phase 4:
+
+- Developer Studio
+- Multi-Platform Applications
+- File Upload
+- Version Management
+- GitHub Integration
+
+Phase 5:
+
+- Application Review
+- Admin Panel
+- Publication System
+
+Phase 6:
+
+- Paid Applications
+- Purchase System
+- 5% Commission
+- Developer Earnings
+- Payouts
+
+Phase 7:
+
+- React Native Android User Application
+- Real API Integration
+- Release APK
+
+Phase 8:
+
+- Security Testing
+- RLS Testing
+- Financial Testing
+- Upload Testing
+- Production Deployment
+- Output Artifact Verification
+
+---
+
+31. FINAL ACCEPTANCE CRITERIA
+
+The project is only complete when:
+
+1. User Registration works.
+2. User Login works.
+3. Website Store works.
+4. Android User Application works.
+5. Applications can be categorized by Platform.
+6. Multiple platform builds can belong to one application.
+7. Developers can apply for membership.
+8. Quarterly Membership costs ৳২০০ for 90 days.
+9. Lifetime Membership costs ৳৭৯৯ one time.
+10. Admin can verify membership payments.
+11. Developer Studio activates after approval.
+12. Developers can upload original application files.
+13. Mobile and desktop upload workflows work.
+14. Files are validated and securely stored.
+15. Developers can submit applications for review.
+16. Admin can approve or reject applications.
+17. Published applications appear in the Store.
+18. Expired quarterly members cannot upload or publish new builds.
+19. Existing published apps remain available after expiry.
+20. Existing purchasers retain their access.
+21. Free applications can be downloaded after login.
+22. Paid applications require verified purchase.
+23. Successful paid sales apply 5% platform commission.
+24. Developer earnings are accurately recorded.
+25. Admin can manage payment numbers.
+26. bKash can be enabled when available.
+27. Admin can manage all marketplace functions.
+28. Private credentials are never exposed.
+29. The actual Android Release APK exists in the root output/android folder.
+30. The APK can be installed on a compatible Android device.
+31. Build information and checksum are provided.
+32. All critical operations have real backend functionality.
+
+---
+
+32. FINAL INSTRUCTIONS TO THE AI DEVELOPER
+
+Before coding:
+
+1. Inspect the available development environment.
+2. Confirm available GitHub, Supabase and Vercel integrations.
+3. Check required credentials and configuration.
+4. Identify unavailable build tools.
+5. Create a clear implementation plan.
+6. Build the actual project in a clean monorepo.
+
+During development:
+
+- Use real Supabase integration.
+- Create migrations.
+- Implement RLS.
+- Implement real APIs.
+- Implement actual file upload.
+- Implement real payment verification workflows.
+- Implement role-based access control.
+- Implement proper error handling.
+- Test each major module.
+
+Do not:
+
+- Create fake functionality.
+- Hardcode secrets.
+- Expose Admin credentials.
+- Use fake download links.
+- Pretend an upload succeeded when it failed.
+- Pretend an APK was built when it was not.
+- Publish unapproved applications.
+- Give expired developers upload permissions.
+- Allow users to manipulate financial records.
+
+After development:
+
+1. Run production builds.
+2. Run tests.
+3. Verify database migrations.
+4. Verify RLS.
+5. Verify payment workflows.
+6. Verify Developer Membership rules.
+7. Verify 5% commission calculations.
+8. Verify file upload and downloads.
+9. Generate the Android Release APK.
+10. Place the actual APK inside output/android/.
+11. Verify the APK file exists.
+12. Provide its version, size and SHA-256.
+13. Provide deployment instructions.
+14. Provide the complete source code and environment configuration guide.
+
+If any external credential or build environment is missing, identify the exact missing requirement rather than fabricating a successful result.
+
+FINAL OBJECTIVE: Build ARYN APP STORE as a real, secure, multi-platform software marketplace with a functional website, Android User Application, Developer Studio, Admin Control Panel, secure storage, membership system, paid application marketplace and a verified Android Release APK in the root output folder.
+
+PROJECT OWNER: ARYN ZYQOR
+
+PROJECT NAME: ARYN APP STORE
+
+END OF MASTER PROMPT

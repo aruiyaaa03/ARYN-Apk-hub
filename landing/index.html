@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARYN Apps Store — Official Android App</title>
+  <meta name="description" content="Download the official ARYN Apps Store Android APK by ARYN ZYQOR." />
+  <meta name="theme-color" content="#0A0D14" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #0A0D14;
+      --surface: #121722;
+      --border: #242C3D;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --red: #EF4444;
+      --red-dark: #DC2626;
+      --emerald: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1F1014 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .logo {
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+      margin: 0 auto 16px;
+      display: block;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #FCA5A5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+    p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+    }
+    .btn-ghost {
+      margin-top: 10px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .meta {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: none;
+    }
+    /* Install Popup Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .overlay.show { display: flex; }
+    .popup {
+      width: 100%;
+      max-width: 440px;
+      background: #141A26;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      text-align: left;
+      animation: slideUp 0.25s ease-out;
+    }
+    .popup-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .popup-row img {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--bg);
+      object-fit: contain;
+      padding: 4px;
+      border: 1px solid var(--border);
+    }
+    .popup-title { font-size: 16px; font-weight: 700; }
+    .popup-sub { font-size: 12px; color: var(--muted); }
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="logo.png" alt="ARYN Apps Store Logo" class="logo" />
+    <span class="badge">BY ARYN ZYQOR</span>
+    <h1>ARYN Apps Store</h1>
+    <p>Android-এ সরাসরি অ্যাপ ডিসকভার, ভেরিফাই এবং ইনস্টল করতে আমাদের অফিসিয়াল APK ডাউনলোড করুন।</p>
+    <a id="mainDownloadBtn" class="btn btn-primary" href="#" rel="noopener">
+      ⬇ Download Official APK
+    </a>
+    <div class="hint" id="configHint">
+      গিটহাব রিলিজে APK আপলোড করার পর <code>landing/index.html</code>-এর <code>APK_DOWNLOAD_URL</code> লাইনে আসল ডাউনলোড লিংকটি বসিয়ে দিন।
+    </div>
+    <div class="meta">
+      <span>Platform: Android 7.0+</span>
+      <span>•</span>
+      <span>Version: v1.0.0</span>
+    </div>
+  </main>
+
+  <!-- Automatic Install App Popup -->
+  <div class="overlay" id="installPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div class="popup">
+      <div class="popup-row">
+        <img src="icon-192.png" alt="ARYN Apps Store Icon" />
+        <div>
+          <div class="popup-title" id="popupTitle">Install ARYN Apps Store</div>
+          <div class="popup-sub">ওয়েবসাইটের চেয়ে অ্যাপে দ্রুত ও সহজ অভিজ্ঞতা পান</div>
+        </div>
+      </div>
+      <a id="popupDownloadBtn" class="btn btn-primary" href="#" rel="noopener">
+        Install Original APK
+      </a>
+      <button class="btn btn-ghost" id="closePopupBtn" type="button">এখন না</button>
+    </div>
+  </div>
+
+  <script>
+    // Replace this with your real GitHub Release APK direct download URL:
+    // Example: "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/app-debug.apk"
+    const APK_DOWNLOAD_URL = "";
+
+    const mainBtn = document.getElementById("mainDownloadBtn");
+    const popupBtn = document.getElementById("popupDownloadBtn");
+    const popup = document.getElementById("installPopup");
+    const closeBtn = document.getElementById("closePopupBtn");
+    const hint = document.getElementById("configHint");
+
+    function handleMissingUrl(e) {
+      e.preventDefault();
+      hint.style.display = "block";
+      popup.classList.remove("show");
+    }
+
+    if (APK_DOWNLOAD_URL && /^https?:\/\//i.test(APK_DOWNLOAD_URL)) {
+      mainBtn.href = APK_DOWNLOAD_URL;
+      mainBtn.setAttribute("download", "ARYN-Apps-Store.apk");
+      popupBtn.href = APK_DOWNLOAD_URL;
+      popupBtn.setAttribute("download", "ARYN-Apps-Store.apk");
+    } else {
+      mainBtn.addEventListener("click", handleMissingUrl);
+      popupBtn.addEventListener("click", handleMissingUrl);
+      hint.style.display = "block";
+    }
+
+    // Show Install popup shortly after page opens
+    setTimeout(() => popup.classList.add("show"), 600);
+    closeBtn.addEventListener("click", () => popup.classList.remove("show"));
+    popup.addEventListener("click", (e) => {
+      if (e.target === popup) popup.classList.remove("show");
+    });
+  </script>
+</body>
+</html>

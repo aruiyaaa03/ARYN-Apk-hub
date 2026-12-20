@@ -1,0 +1,248 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing role and status. PII restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User display name (1..80 chars)." },
+        "email": { "type": "string", "description": "Verified account email address." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "role": { "type": "string", "enum": ["user", "developer", "moderator", "admin", "super_admin"], "description": "Controlled server-enforced role; created strictly as user." },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"], "description": "Account standing." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "email", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Singleton marketplace configuration for commission rate, membership pricing, payment numbers, and allowed package formats.",
+      "type": "object",
+      "properties": {
+        "commissionPercent": { "type": "number", "description": "Platform commission on paid app sales (initial 5.0%)." },
+        "quarterlyPriceBdt": { "type": "number", "description": "Quarterly developer membership fee in BDT (200)." },
+        "quarterlyDurationDays": { "type": "number", "description": "Quarterly duration in days (90)." },
+        "lifetimePriceBdt": { "type": "number", "description": "One-time lifetime developer membership fee in BDT (799)." },
+        "nagadPrimary": { "type": "string", "description": "Primary Nagad receiving number." },
+        "nagadSecondary": { "type": "string", "description": "Secondary Nagad receiving number." },
+        "upayNumber": { "type": "string", "description": "Upay receiving number." },
+        "rocketNumber": { "type": "string", "description": "Optional Rocket receiving number." },
+        "rocketEnabled": { "type": "boolean", "description": "Whether Rocket manual payment is enabled." },
+        "bkashNumber": { "type": "string", "description": "Optional bKash receiving number." },
+        "bkashEnabled": { "type": "boolean", "description": "Whether bKash manual payment is enabled (initially false)." },
+        "membershipInstructions": { "type": "string", "description": "Instructions shown for developer membership payments." },
+        "purchaseInstructions": { "type": "string", "description": "Instructions shown for paid app purchases." },
+        "allowedFormats": { "type": "array", "description": "Approved multi-platform package extensions (<= 30 items)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["commissionPercent", "quarterlyPriceBdt", "quarterlyDurationDays", "lifetimePriceBdt", "nagadPrimary", "nagadSecondary", "upayNumber", "bkashEnabled", "rocketEnabled", "membershipInstructions", "purchaseInstructions", "updatedAt"]
+    },
+    "DeveloperSubscription": {
+      "title": "DeveloperSubscription",
+      "description": "Authoritative developer membership record controlling publishing eligibility. Writable only by Admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "planType": { "type": "string", "enum": ["none", "quarterly", "lifetime"] },
+        "status": { "type": "string", "enum": ["inactive", "active", "expired", "suspended"] },
+        "pricePaidBdt": { "type": "number" },
+        "lifetimeMember": { "type": "boolean", "description": "True for lifetime membership with no ordinary expiry." },
+        "githubUsername": { "type": "string" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "planType", "status", "pricePaidBdt", "lifetimeMember", "createdAt", "updatedAt"]
+    },
+    "MembershipPaymentRequest": {
+      "title": "MembershipPaymentRequest",
+      "description": "Manual payment submission for Quarterly (200 BDT) or Lifetime (799 BDT) Developer Membership.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "planType": { "type": "string", "enum": ["quarterly", "lifetime"] },
+        "amountBdt": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["nagad", "upay", "bkash", "rocket"] },
+        "recipientNumber": { "type": "string" },
+        "senderNumber": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "proofNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNotes": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userDisplayName", "userEmail", "planType", "amountBdt", "paymentMethod", "recipientNumber", "senderNumber", "transactionId", "status", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Multi-platform software marketplace listing with embedded platform build metadata (<= 12 builds).",
+      "type": "object",
+      "properties": {
+        "developerId": { "type": "string" },
+        "developerName": { "type": "string" },
+        "developerUsername": { "type": "string" },
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "shortDescription": { "type": "string" },
+        "fullDescription": { "type": "string" },
+        "category": { "type": "string" },
+        "supportedPlatforms": { "type": "array" },
+        "pricingType": { "type": "string", "enum": ["free", "paid"] },
+        "priceBdt": { "type": "number" },
+        "currency": { "type": "string", "enum": ["BDT"] },
+        "status": { "type": "string", "enum": ["draft", "pending_review", "published", "rejected", "changes_requested", "suspended", "archived"] },
+        "reviewNotes": { "type": "string" },
+        "currentVersion": { "type": "string" },
+        "architecture": { "type": "string" },
+        "packageFormat": { "type": "string" },
+        "fileClassification": { "type": "string", "enum": ["installable_app", "app_package", "supporting_resource", "documentation", "archive"] },
+        "fileSizeMb": { "type": "number" },
+        "minOsVersion": { "type": "string" },
+        "sha256Hash": { "type": "string" },
+        "releaseNotes": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "githubRepoUrl": { "type": "string" },
+        "githubReleaseTag": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "downloadCount": { "type": "number" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "builds": { "type": "array" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["developerId", "developerName", "developerUsername", "name", "slug", "shortDescription", "fullDescription", "category", "supportedPlatforms", "pricingType", "priceBdt", "currency", "status", "currentVersion", "architecture", "packageFormat", "fileClassification", "fileSizeMb", "minOsVersion", "downloadCount", "ratingAvg", "ratingCount", "verified", "featured", "createdAt", "updatedAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Paid application purchase record with snapshotted 5% platform commission arithmetic.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "applicationId": { "type": "string" },
+        "applicationName": { "type": "string" },
+        "developerId": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["nagad", "upay", "bkash", "rocket"] },
+        "recipientNumber": { "type": "string" },
+        "senderNumber": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "grossAmountBdt": { "type": "number" },
+        "commissionRatePercent": { "type": "number" },
+        "commissionAmountBdt": { "type": "number" },
+        "developerNetBdt": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "adminNotes": { "type": "string" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "userDisplayName", "applicationId", "applicationName", "developerId", "paymentMethod", "recipientNumber", "senderNumber", "transactionId", "grossAmountBdt", "commissionRatePercent", "commissionAmountBdt", "developerNetBdt", "status", "createdAt", "updatedAt"]
+    },
+    "PayoutRequest": {
+      "title": "PayoutRequest",
+      "description": "Developer earnings withdrawal request managed by Admin.",
+      "type": "object",
+      "properties": {
+        "developerId": { "type": "string" },
+        "developerName": { "type": "string" },
+        "developerEmail": { "type": "string" },
+        "amountBdt": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["nagad", "upay", "bkash", "rocket"] },
+        "accountNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "paid", "rejected"] },
+        "transactionRef": { "type": "string" },
+        "adminNotes": { "type": "string" },
+        "processedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["developerId", "developerName", "developerEmail", "amountBdt", "paymentMethod", "accountNumber", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "User rating and written review for a published application.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "userId", "userName", "rating", "comment", "createdAt", "updatedAt"]
+    },
+    "DownloadRecord": {
+      "title": "DownloadRecord",
+      "description": "Per-user download history entry.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string" },
+        "applicationName": { "type": "string" },
+        "platform": { "type": "string" },
+        "versionName": { "type": "string" },
+        "packageFormat": { "type": "string" },
+        "fileSizeMb": { "type": "number" },
+        "downloadedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "applicationName", "platform", "versionName", "packageFormat", "fileSizeMb", "downloadedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app notification scoped under a user.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string", "enum": ["membership", "application", "purchase", "payout", "system"] },
+        "readState": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "type", "readState", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User accounts and roles." },
+    "/users/{userId}/downloads/{downloadId}": { "schema": { "$ref": "#/entities/DownloadRecord" }, "description": "User download history." },
+    "/users/{userId}/notifications/{notificationId}": { "schema": { "$ref": "#/entities/UserNotification" }, "description": "User notifications." },
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Trusted admin registry." },
+    "/platform_settings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSettings" }, "description": "Marketplace payment & commission settings." },
+    "/developer_subscriptions/{userId}": { "schema": { "$ref": "#/entities/DeveloperSubscription" }, "description": "Authoritative developer membership status." },
+    "/membership_payments/{paymentId}": { "schema": { "$ref": "#/entities/MembershipPaymentRequest" }, "description": "Manual membership payment requests." },
+    "/applications/{appId}": { "schema": { "$ref": "#/entities/Application" }, "description": "Multi-platform marketplace applications." },
+    "/purchases/{purchaseId}": { "schema": { "$ref": "#/entities/Purchase" }, "description": "Paid application purchases and 5% commission snapshots." },
+    "/payout_requests/{payoutId}": { "schema": { "$ref": "#/entities/PayoutRequest" }, "description": "Developer payout requests." },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/Review" }, "description": "Application ratings and reviews." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Admin audit trail." }
+  }
+}

@@ -1,0 +1,575 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Core Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedEmailAdmin() {
+      return isSignedIn() &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true &&
+        'email' in request.auth.token &&
+        (request.auth.token.email == 'aruiyaaa03@gmail.com' ||
+         request.auth.token.email == 'aruiyaaa007@gmail.com');
+    }
+
+    function isAdmin() {
+      return isVerifiedEmailAdmin() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function hasActiveMembership(uid) {
+      return exists(/databases/$(database)/documents/developer_subscriptions/$(uid)) &&
+        get(/databases/$(database)/documents/developer_subscriptions/$(uid)).data.status == 'active' &&
+        (
+          get(/databases/$(database)/documents/developer_subscriptions/$(uid)).data.lifetimeMember == true ||
+          (
+            'expiresAt' in get(/databases/$(database)/documents/developer_subscriptions/$(uid)).data &&
+            get(/databases/$(database)/documents/developer_subscriptions/$(uid)).data.expiresAt is timestamp &&
+            get(/databases/$(database)/documents/developer_subscriptions/$(uid)).data.expiresAt > request.time
+          )
+        );
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        isValidOptionalString(data, 'photoUrl', 600) &&
+        data.role in ['user', 'developer', 'moderator', 'admin', 'super_admin'] &&
+        data.accountStatus in ['active', 'suspended'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.commissionPercent is number && data.commissionPercent >= 0 && data.commissionPercent <= 50 &&
+        data.quarterlyPriceBdt is number && data.quarterlyPriceBdt >= 0 && data.quarterlyPriceBdt <= 100000 &&
+        data.quarterlyDurationDays is number && data.quarterlyDurationDays >= 1 && data.quarterlyDurationDays <= 3650 &&
+        data.lifetimePriceBdt is number && data.lifetimePriceBdt >= 0 && data.lifetimePriceBdt <= 500000 &&
+        data.nagadPrimary is string && data.nagadPrimary.size() <= 40 &&
+        data.nagadSecondary is string && data.nagadSecondary.size() <= 40 &&
+        data.upayNumber is string && data.upayNumber.size() <= 40 &&
+        isValidOptionalString(data, 'rocketNumber', 40) &&
+        data.rocketEnabled is bool &&
+        isValidOptionalString(data, 'bkashNumber', 40) &&
+        data.bkashEnabled is bool &&
+        data.membershipInstructions is string && data.membershipInstructions.size() <= 1000 &&
+        data.purchaseInstructions is string && data.purchaseInstructions.size() <= 1000 &&
+        (!('allowedFormats' in data) || (data.allowedFormats is list && data.allowedFormats.size() <= 30 && (data.allowedFormats.size() == 0 || data.allowedFormats[0] is string))) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDeveloperSubscription(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.planType in ['none', 'quarterly', 'lifetime'] &&
+        data.status in ['inactive', 'active', 'expired', 'suspended'] &&
+        data.pricePaidBdt is number && data.pricePaidBdt >= 0 && data.pricePaidBdt <= 1000000 &&
+        data.lifetimeMember is bool &&
+        isValidOptionalString(data, 'githubUsername', 60) &&
+        (!('startedAt' in data) || data.startedAt is timestamp) &&
+        (!('expiresAt' in data) || data.expiresAt is timestamp) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMembershipPayment(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userDisplayName is string && data.userDisplayName.size() >= 1 && data.userDisplayName.size() <= 80 &&
+        data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 160 &&
+        data.planType in ['quarterly', 'lifetime'] &&
+        data.amountBdt is number && data.amountBdt > 0 && data.amountBdt <= 500000 &&
+        data.paymentMethod in ['nagad', 'upay', 'bkash', 'rocket'] &&
+        data.recipientNumber is string && data.recipientNumber.size() >= 4 && data.recipientNumber.size() <= 40 &&
+        data.senderNumber is string && data.senderNumber.size() >= 4 && data.senderNumber.size() <= 40 &&
+        data.transactionId is string && data.transactionId.size() >= 4 && data.transactionId.size() <= 80 &&
+        isValidOptionalString(data, 'proofNote', 500) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        isValidOptionalString(data, 'adminNotes', 500) &&
+        isValidOptionalString(data, 'reviewedBy', 128) &&
+        (!('reviewedAt' in data) || isValidTimestamp(data.reviewedAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidApplication(data) {
+      return data.developerId is string && data.developerId.size() >= 1 && data.developerId.size() <= 128 &&
+        data.developerName is string && data.developerName.size() >= 1 && data.developerName.size() <= 80 &&
+        data.developerUsername is string && data.developerUsername.size() >= 1 && data.developerUsername.size() <= 60 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 100 &&
+        data.shortDescription is string && data.shortDescription.size() >= 5 && data.shortDescription.size() <= 180 &&
+        data.fullDescription is string && data.fullDescription.size() >= 10 && data.fullDescription.size() <= 3000 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 40 &&
+        data.supportedPlatforms is list && data.supportedPlatforms.size() >= 1 && data.supportedPlatforms.size() <= 6 && data.supportedPlatforms[0] is string &&
+        data.pricingType in ['free', 'paid'] &&
+        data.priceBdt is number && data.priceBdt >= 0 && data.priceBdt <= 1000000 &&
+        data.currency == 'BDT' &&
+        data.status in ['draft', 'pending_review', 'published', 'rejected', 'changes_requested', 'suspended', 'archived'] &&
+        isValidOptionalString(data, 'reviewNotes', 1000) &&
+        data.currentVersion is string && data.currentVersion.size() >= 1 && data.currentVersion.size() <= 30 &&
+        data.architecture is string && data.architecture.size() >= 1 && data.architecture.size() <= 60 &&
+        data.packageFormat is string && data.packageFormat.size() >= 2 && data.packageFormat.size() <= 30 &&
+        data.fileClassification in ['installable_app', 'app_package', 'supporting_resource', 'documentation', 'archive'] &&
+        data.fileSizeMb is number && data.fileSizeMb >= 0 && data.fileSizeMb <= 100000 &&
+        data.minOsVersion is string && data.minOsVersion.size() >= 1 && data.minOsVersion.size() <= 40 &&
+        isValidOptionalString(data, 'sha256Hash', 128) &&
+        isValidOptionalString(data, 'releaseNotes', 2000) &&
+        isValidOptionalString(data, 'downloadUrl', 600) &&
+        isValidOptionalString(data, 'githubRepoUrl', 300) &&
+        isValidOptionalString(data, 'githubReleaseTag', 60) &&
+        isValidOptionalString(data, 'iconKey', 60) &&
+        data.downloadCount is int && data.downloadCount >= 0 &&
+        data.ratingAvg is number && data.ratingAvg >= 0 && data.ratingAvg <= 5 &&
+        data.ratingCount is int && data.ratingCount >= 0 &&
+        data.verified is bool &&
+        data.featured is bool &&
+        (!('builds' in data) || (data.builds is list && data.builds.size() <= 12)) &&
+        (!('publishedAt' in data) || isValidTimestamp(data.publishedAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPurchase(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 160 &&
+        data.userDisplayName is string && data.userDisplayName.size() >= 1 && data.userDisplayName.size() <= 80 &&
+        data.applicationId is string && data.applicationId.size() >= 1 && data.applicationId.size() <= 128 &&
+        data.applicationName is string && data.applicationName.size() >= 1 && data.applicationName.size() <= 100 &&
+        data.developerId is string && data.developerId.size() >= 1 && data.developerId.size() <= 128 &&
+        data.paymentMethod in ['nagad', 'upay', 'bkash', 'rocket'] &&
+        data.recipientNumber is string && data.recipientNumber.size() >= 4 && data.recipientNumber.size() <= 40 &&
+        data.senderNumber is string && data.senderNumber.size() >= 4 && data.senderNumber.size() <= 40 &&
+        data.transactionId is string && data.transactionId.size() >= 4 && data.transactionId.size() <= 80 &&
+        data.grossAmountBdt is number && data.grossAmountBdt > 0 && data.grossAmountBdt <= 1000000 &&
+        data.commissionRatePercent is number && data.commissionRatePercent >= 0 && data.commissionRatePercent <= 50 &&
+        data.commissionAmountBdt is number && data.commissionAmountBdt >= 0 && data.commissionAmountBdt <= data.grossAmountBdt &&
+        data.developerNetBdt is number && data.developerNetBdt >= 0 && data.developerNetBdt <= data.grossAmountBdt &&
+        data.status in ['pending', 'verified', 'rejected'] &&
+        isValidOptionalString(data, 'adminNotes', 500) &&
+        (!('verifiedAt' in data) || isValidTimestamp(data.verifiedAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPayoutRequest(data) {
+      return data.developerId is string && data.developerId.size() >= 1 && data.developerId.size() <= 128 &&
+        data.developerName is string && data.developerName.size() >= 1 && data.developerName.size() <= 80 &&
+        data.developerEmail is string && data.developerEmail.size() >= 3 && data.developerEmail.size() <= 160 &&
+        data.amountBdt is number && data.amountBdt >= 1 && data.amountBdt <= 5000000 &&
+        data.paymentMethod in ['nagad', 'upay', 'bkash', 'rocket'] &&
+        data.accountNumber is string && data.accountNumber.size() >= 4 && data.accountNumber.size() <= 40 &&
+        data.status in ['pending', 'approved', 'paid', 'rejected'] &&
+        isValidOptionalString(data, 'transactionRef', 100) &&
+        isValidOptionalString(data, 'adminNotes', 500) &&
+        (!('processedAt' in data) || isValidTimestamp(data.processedAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReview(data) {
+      return data.applicationId is string && data.applicationId.size() >= 1 && data.applicationId.size() <= 128 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() >= 2 && data.comment.size() <= 600 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDownloadRecord(data) {
+      return data.applicationId is string && data.applicationId.size() >= 1 && data.applicationId.size() <= 128 &&
+        data.applicationName is string && data.applicationName.size() >= 1 && data.applicationName.size() <= 100 &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 30 &&
+        data.versionName is string && data.versionName.size() >= 1 && data.versionName.size() <= 30 &&
+        data.packageFormat is string && data.packageFormat.size() >= 1 && data.packageFormat.size() <= 30 &&
+        data.fileSizeMb is number && data.fileSizeMb >= 0 && data.fileSizeMb <= 100000 &&
+        isValidTimestamp(data.downloadedAt);
+    }
+
+    function isValidNotification(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 600 &&
+        data.type in ['membership', 'application', 'purchase', 'payout', 'system'] &&
+        data.readState is bool &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+        data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 160 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 60 &&
+        data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 40 &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 500 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidWishlistItem(data) {
+      return data.applicationId is string && data.applicationId.size() >= 1 && data.applicationId.size() <= 128 &&
+        data.applicationName is string && data.applicationName.size() >= 1 && data.applicationName.size() <= 100 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.pricingType in ['free', 'paid'] &&
+        data.priceBdt is number && data.priceBdt >= 0 && data.priceBdt <= 1000000 &&
+        isValidOptionalString(data, 'iconKey', 60) &&
+        isValidTimestamp(data.savedAt);
+    }
+
+    function isValidAppReport(data) {
+      return data.applicationId is string && data.applicationId.size() >= 1 && data.applicationId.size() <= 128 &&
+        data.applicationName is string && data.applicationName.size() >= 1 && data.applicationName.size() <= 100 &&
+        data.reporterUid is string && data.reporterUid.size() >= 1 && data.reporterUid.size() <= 128 &&
+        data.reason in ['broken_download', 'suspicious_malware', 'copyright_fake', 'misleading_info', 'other'] &&
+        data.details is string && data.details.size() >= 5 && data.details.size() <= 800 &&
+        data.status in ['open', 'reviewing', 'resolved', 'dismissed'] &&
+        isValidOptionalString(data, 'adminNotes', 500) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Trusted Admin Registry (read-only for owner/admin; managed via console or super admin)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 2. Users (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() && isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().role == 'user' &&
+        incoming().accountStatus == 'active' &&
+        incoming().keys().hasAll(['userId', 'displayName', 'email', 'role', 'accountStatus', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'role', 'accountStatus', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() && isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isAdmin() ||
+          (isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().accountStatus == existing().accountStatus &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // Subcollection: User Download History
+      match /downloads/{downloadId} {
+        allow get: if isValidId(userId) && isValidId(downloadId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(downloadId) &&
+          isOwner(userId) &&
+          isValidDownloadRecord(incoming()) &&
+          incoming().keys().hasAll(['applicationId', 'applicationName', 'platform', 'versionName', 'packageFormat', 'fileSizeMb', 'downloadedAt']) &&
+          incoming().keys().hasOnly(['applicationId', 'applicationName', 'platform', 'versionName', 'packageFormat', 'fileSizeMb', 'downloadedAt']);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(downloadId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Subcollection: User Notifications
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(notificationId) &&
+          (isOwner(userId) || isAdmin()) &&
+          isValidNotification(incoming()) &&
+          incoming().keys().hasAll(['title', 'body', 'type', 'readState', 'createdAt']) &&
+          incoming().keys().hasOnly(['title', 'body', 'type', 'readState', 'createdAt']);
+        allow update: if isValidId(userId) && isValidId(notificationId) &&
+          isValidNotification(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          (isOwner(userId) || isAdmin()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['readState']);
+        allow delete: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Subcollection: User Wishlist / Saved Apps
+      match /wishlist/{appId} {
+        allow get: if isValidId(userId) && isValidId(appId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(appId) &&
+          isOwner(userId) &&
+          isValidWishlistItem(incoming()) &&
+          incoming().applicationId == appId &&
+          incoming().keys().hasAll(['applicationId', 'applicationName', 'category', 'pricingType', 'priceBdt', 'savedAt']) &&
+          incoming().keys().hasOnly(['applicationId', 'applicationName', 'category', 'pricingType', 'priceBdt', 'iconKey', 'savedAt']);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(appId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // 3. Platform Settings (Payment Numbers, bKash toggle, Commission 5%, Membership prices)
+    match /platform_settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if isSignedIn();
+      allow create, update: if isAdmin() && isValidId(settingId) &&
+        isValidPlatformSettings(incoming());
+      allow delete: if false;
+    }
+
+    // 4. Developer Subscriptions (Admin-only write; prevents self-activation!)
+    match /developer_subscriptions/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(userId) &&
+        isValidDeveloperSubscription(incoming());
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 5. Membership Payment Requests (Pending payments NEVER grant developer permissions!)
+    match /membership_payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isSignedIn() &&
+        (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+        (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(paymentId) &&
+        isValidMembershipPayment(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        !('reviewedBy' in incoming()) &&
+        !('reviewedAt' in incoming()) &&
+        incoming().keys().hasAll(['userId', 'userDisplayName', 'userEmail', 'planType', 'amountBdt', 'paymentMethod', 'recipientNumber', 'senderNumber', 'transactionId', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'userDisplayName', 'userEmail', 'planType', 'amountBdt', 'paymentMethod', 'recipientNumber', 'senderNumber', 'transactionId', 'proofNote', 'status', 'adminNotes', 'reviewedBy', 'reviewedAt', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() && isValidId(paymentId) &&
+        isValidMembershipPayment(incoming()) &&
+        isAdmin() &&
+        existing().status == 'pending' &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().planType == existing().planType &&
+        incoming().amountBdt == existing().amountBdt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'reviewedBy', 'reviewedAt', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(paymentId);
+    }
+
+    // 6. Multi-Platform Applications
+    match /applications/{appId} {
+      allow get: if isValidId(appId) && isSignedIn() &&
+        (existing().status == 'published' || existing().developerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+        (existing().status == 'published' || existing().developerId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(appId) &&
+        isValidApplication(incoming()) &&
+        incoming().keys().hasAll(['developerId', 'developerName', 'developerUsername', 'name', 'slug', 'shortDescription', 'fullDescription', 'category', 'supportedPlatforms', 'pricingType', 'priceBdt', 'currency', 'status', 'currentVersion', 'architecture', 'packageFormat', 'fileClassification', 'fileSizeMb', 'minOsVersion', 'downloadCount', 'ratingAvg', 'ratingCount', 'verified', 'featured', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['developerId', 'developerName', 'developerUsername', 'name', 'slug', 'shortDescription', 'fullDescription', 'category', 'supportedPlatforms', 'pricingType', 'priceBdt', 'currency', 'status', 'reviewNotes', 'currentVersion', 'architecture', 'packageFormat', 'fileClassification', 'fileSizeMb', 'minOsVersion', 'sha256Hash', 'releaseNotes', 'downloadUrl', 'githubRepoUrl', 'githubReleaseTag', 'iconKey', 'downloadCount', 'ratingAvg', 'ratingCount', 'verified', 'featured', 'builds', 'publishedAt', 'createdAt', 'updatedAt']) &&
+        (
+          isAdmin() ||
+          (
+            incoming().developerId == request.auth.uid &&
+            incoming().status in ['draft', 'pending_review'] &&
+            incoming().downloadCount == 0 &&
+            incoming().ratingCount == 0 &&
+            incoming().verified == false &&
+            incoming().featured == false &&
+            hasActiveMembership(request.auth.uid)
+          )
+        );
+
+      allow update: if isSignedIn() && isValidId(appId) &&
+        isValidApplication(incoming()) &&
+        incoming().developerId == existing().developerId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isAdmin() ||
+          // Action: Signed-in user increments download counter by 1 on a published app
+          (
+            existing().status == 'published' &&
+            incoming().downloadCount == existing().downloadCount + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['downloadCount', 'updatedAt'])
+          ) ||
+          // Action: Active member developer edits own app / uploads build / submits for review
+          (
+            existing().developerId == request.auth.uid &&
+            hasActiveMembership(request.auth.uid) &&
+            incoming().status in ['draft', 'pending_review'] &&
+            incoming().verified == existing().verified &&
+            incoming().featured == existing().featured &&
+            incoming().downloadCount == existing().downloadCount &&
+            incoming().ratingAvg == existing().ratingAvg &&
+            incoming().ratingCount == existing().ratingCount &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'slug', 'shortDescription', 'fullDescription', 'category',
+              'supportedPlatforms', 'pricingType', 'priceBdt', 'status',
+              'currentVersion', 'architecture', 'packageFormat', 'fileClassification',
+              'fileSizeMb', 'minOsVersion', 'sha256Hash', 'releaseNotes',
+              'downloadUrl', 'githubRepoUrl', 'githubReleaseTag', 'iconKey',
+              'builds', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(appId) &&
+        (isAdmin() || (existing().developerId == request.auth.uid && existing().status == 'draft'));
+    }
+
+    // 7. Purchases & 5% Commission Snapshot
+    match /purchases/{purchaseId} {
+      allow get: if isValidId(purchaseId) && isSignedIn() &&
+        (existing().userId == request.auth.uid || existing().developerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+        (existing().userId == request.auth.uid || existing().developerId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(purchaseId) &&
+        isValidPurchase(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        !('verifiedAt' in incoming()) &&
+        exists(/databases/$(database)/documents/applications/$(incoming().applicationId)) &&
+        incoming().keys().hasAll(['userId', 'userEmail', 'userDisplayName', 'applicationId', 'applicationName', 'developerId', 'paymentMethod', 'recipientNumber', 'senderNumber', 'transactionId', 'grossAmountBdt', 'commissionRatePercent', 'commissionAmountBdt', 'developerNetBdt', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'userEmail', 'userDisplayName', 'applicationId', 'applicationName', 'developerId', 'paymentMethod', 'recipientNumber', 'senderNumber', 'transactionId', 'grossAmountBdt', 'commissionRatePercent', 'commissionAmountBdt', 'developerNetBdt', 'status', 'adminNotes', 'verifiedAt', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() && isValidId(purchaseId) &&
+        isValidPurchase(incoming()) &&
+        isAdmin() &&
+        existing().status == 'pending' &&
+        incoming().userId == existing().userId &&
+        incoming().applicationId == existing().applicationId &&
+        incoming().grossAmountBdt == existing().grossAmountBdt &&
+        incoming().commissionRatePercent == existing().commissionRatePercent &&
+        incoming().commissionAmountBdt == existing().commissionAmountBdt &&
+        incoming().developerNetBdt == existing().developerNetBdt &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'verifiedAt', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(purchaseId);
+    }
+
+    // 8. Payout Requests
+    match /payout_requests/{payoutId} {
+      allow get: if isValidId(payoutId) && isSignedIn() &&
+        (existing().developerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+        (existing().developerId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(payoutId) &&
+        isValidPayoutRequest(incoming()) &&
+        incoming().developerId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        !('processedAt' in incoming()) &&
+        incoming().keys().hasAll(['developerId', 'developerName', 'developerEmail', 'amountBdt', 'paymentMethod', 'accountNumber', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['developerId', 'developerName', 'developerEmail', 'amountBdt', 'paymentMethod', 'accountNumber', 'status', 'transactionRef', 'adminNotes', 'processedAt', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() && isValidId(payoutId) &&
+        isValidPayoutRequest(incoming()) &&
+        isAdmin() &&
+        existing().status in ['pending', 'approved'] &&
+        incoming().developerId == existing().developerId &&
+        incoming().amountBdt == existing().amountBdt &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'transactionRef', 'adminNotes', 'processedAt', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(payoutId);
+    }
+
+    // 9. Reviews
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() && isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        exists(/databases/$(database)/documents/applications/$(incoming().applicationId)) &&
+        incoming().keys().hasAll(['applicationId', 'userId', 'userName', 'rating', 'comment', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['applicationId', 'userId', 'userName', 'rating', 'comment', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() && isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().applicationId == existing().applicationId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment', 'updatedAt']);
+
+      allow delete: if isValidId(reviewId) && isSignedIn() &&
+        (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // 10. Immutable Admin Audit Logs
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() &&
+        isValidAuditLog(incoming()) &&
+        incoming().actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // 11. User App Reports / Flagging Queue
+    match /app_reports/{reportId} {
+      allow get: if isValidId(reportId) && isSignedIn() &&
+        (existing().reporterUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+        (existing().reporterUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(reportId) &&
+        isValidAppReport(incoming()) &&
+        incoming().reporterUid == request.auth.uid &&
+        incoming().status == 'open' &&
+        exists(/databases/$(database)/documents/applications/$(incoming().applicationId)) &&
+        incoming().keys().hasAll(['applicationId', 'applicationName', 'reporterUid', 'reason', 'details', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['applicationId', 'applicationName', 'reporterUid', 'reason', 'details', 'status', 'adminNotes', 'createdAt', 'updatedAt']);
+
+      allow update: if isSignedIn() && isValidId(reportId) &&
+        isValidAppReport(incoming()) &&
+        isAdmin() &&
+        incoming().applicationId == existing().applicationId &&
+        incoming().reporterUid == existing().reporterUid &&
+        incoming().reason == existing().reason &&
+        incoming().details == existing().details &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+  }
+}

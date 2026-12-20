@@ -1,0 +1,6 @@
+{
+  "name": "ARYN App Store",
+  "description": "Multi-platform application marketplace and developer ecosystem by ARYN ZYQOR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
