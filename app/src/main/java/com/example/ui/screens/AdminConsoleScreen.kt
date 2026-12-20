@@ -258,7 +258,7 @@ fun AdminConsoleScreen(
                                         }
                                         Text("${app.developerName} • v${app.currentVersion} • ${app.supportedPlatforms.joinToString()}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(
-                                            text = if (hasDownloadUrl) "APK/Download URL attached" else "No APK file URL attached (preview metadata only)",
+                                            text = if (hasDownloadUrl) "Installer package attached" else "No installer package attached yet",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = if (hasDownloadUrl) ArynEmeraldDark else ArynAmberDark
                                         )

@@ -408,7 +408,7 @@ class MarketplaceViewModel(
                         if (count > 0) _toastMessages.tryEmit("Published $count ARYN starter applications!")
                         else _toastMessages.tryEmit("Catalog already has applications.")
                     }
-                    .onFailure { e -> _toastMessages.tryEmit(e.message ?: "Seed failed") }
+                    .onFailure { e -> _toastMessages.tryEmit(e.message ?: "Could not initialize starter catalog") }
             } finally {
                 _isBusy.value = false
             }

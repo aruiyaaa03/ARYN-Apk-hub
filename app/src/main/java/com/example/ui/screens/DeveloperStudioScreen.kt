@@ -737,7 +737,7 @@ internal fun CreateEditAppDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Paste a hosted HTTPS APK/installer URL (e.g., GitHub Release or direct download link) so users can actually download & install this app.",
+                    "Paste a direct HTTPS APK or installer URL so users can download and install this release.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

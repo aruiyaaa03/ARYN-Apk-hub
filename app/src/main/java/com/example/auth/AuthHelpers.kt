@@ -118,7 +118,7 @@ fun onGoogleSignInClicked(
     val clientId = try {
         context.getString(R.string.default_web_client_id)
     } catch (_: Exception) {
-        onAuthError("Google Sign-In configuration missing: default_web_client_id not found.")
+        onAuthError("Google Sign-In is temporarily unavailable. Please update to the latest ARYN App Store release.")
         return
     }
     val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
@@ -136,13 +136,22 @@ fun onGoogleSignInClicked(
                 onAuthError("Unexpected credential type returned.")
             }
         } catch (e: GetCredentialCancellationException) {
-            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            val detail = e.message.orEmpty()
+            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: $detail", e)
+            val looksLikeConfigError = listOf("developer", "28444", "sha", "config", "whitelist", "not set up")
+                .any { detail.contains(it, ignoreCase = true) }
+            if (looksLikeConfigError) {
+                onAuthError("Unable to verify this app build for Google Sign-In. Please install the official latest ARYN App Store release.")
+            } else {
+                onAuthCancelled()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e("Auth", "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "Sign in failed. Please try again.")
+            Log.e("Auth", "Google Sign-In failed (${e.javaClass.simpleName}): ${e.message}", e)
+            val msg = e.localizedMessage?.takeIf { it.isNotBlank() }
+                ?: "Sign in failed (${e.javaClass.simpleName}). Please try again."
+            onAuthError(msg)
         }
     }
 }

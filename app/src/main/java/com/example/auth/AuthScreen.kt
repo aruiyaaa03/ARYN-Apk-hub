@@ -212,7 +212,7 @@ fun AuthScreen(
                 )
 
                 Text(
-                    text = "Sign in required before downloading or publishing software. Protected by Firebase Auth & Firestore security rules.",
+                    text = "Sign in to download, manage, and publish software securely on the ARYN Cloud platform.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp)

@@ -287,7 +287,7 @@ fun AppDetailScreen(
                                     color = ArynAmberDark
                                 )
                                 Text(
-                                    text = "This listing is currently metadata only. An Admin or Developer must attach a real HTTPS download link (e.g., GitHub Release APK) before users can install it.",
+                                    text = "Installer coming soon. A verified direct download package will appear here once published by ARYN or the developer.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
