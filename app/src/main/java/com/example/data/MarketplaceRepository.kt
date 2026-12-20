@@ -258,7 +258,7 @@ class MarketplaceRepository(
                     "downloadUrl" to app.downloadUrl?.take(600)?.ifBlank { null },
                     "githubRepoUrl" to app.githubRepoUrl?.take(300)?.ifBlank { null },
                     "githubReleaseTag" to app.githubReleaseTag?.take(60)?.ifBlank { null },
-                    "iconKey" to app.iconKey?.take(60)?.ifBlank { null },
+                    "iconKey" to MarketplaceLogic.sanitizeIconValue(app.iconKey),
                     "downloadCount" to 0L,
                     "ratingAvg" to 0.0,
                     "ratingCount" to 0L,
@@ -294,7 +294,7 @@ class MarketplaceRepository(
                 app.downloadUrl?.take(600)?.ifBlank { null }?.let { updates["downloadUrl"] = it }
                 app.githubRepoUrl?.take(300)?.ifBlank { null }?.let { updates["githubRepoUrl"] = it }
                 app.githubReleaseTag?.take(60)?.ifBlank { null }?.let { updates["githubReleaseTag"] = it }
-                app.iconKey?.take(60)?.ifBlank { null }?.let { updates["iconKey"] = it }
+                updates["iconKey"] = MarketplaceLogic.sanitizeIconValue(app.iconKey) ?: FieldValue.delete()
                 ref.update(updates).await()
             }
 
@@ -896,7 +896,7 @@ class MarketplaceRepository(
                     "downloadUrl" to cleanUrl.take(600).ifBlank { null },
                     "githubRepoUrl" to app.githubRepoUrl?.take(300)?.ifBlank { null },
                     "githubReleaseTag" to app.githubReleaseTag?.take(60)?.ifBlank { null },
-                    "iconKey" to app.iconKey?.take(60)?.ifBlank { null },
+                    "iconKey" to MarketplaceLogic.sanitizeIconValue(app.iconKey),
                     "downloadCount" to 0L,
                     "ratingAvg" to 0.0,
                     "ratingCount" to 0L,
@@ -938,7 +938,7 @@ class MarketplaceRepository(
                 app.releaseNotes?.take(2000)?.ifBlank { null }?.let { updates["releaseNotes"] = it }
                 app.githubRepoUrl?.take(300)?.ifBlank { null }?.let { updates["githubRepoUrl"] = it }
                 app.githubReleaseTag?.take(60)?.ifBlank { null }?.let { updates["githubReleaseTag"] = it }
-                app.iconKey?.take(60)?.ifBlank { null }?.let { updates["iconKey"] = it }
+                updates["iconKey"] = MarketplaceLogic.sanitizeIconValue(app.iconKey) ?: FieldValue.delete()
                 ref.update(updates).await()
             }
             writeAuditLog(
@@ -1337,7 +1337,7 @@ class MarketplaceRepository(
                     "category" to app.category.take(60),
                     "pricingType" to app.pricingType,
                     "priceBdt" to app.priceBdt.coerceAtLeast(0.0),
-                    "iconKey" to app.iconKey?.take(60)?.ifBlank { null },
+                    "iconKey" to MarketplaceLogic.sanitizeIconValue(app.iconKey),
                     "savedAt" to FieldValue.serverTimestamp()
                 ).filterValues { it != null }
                 ref.set(payload).await()

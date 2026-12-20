@@ -151,7 +151,7 @@ service cloud.firestore {
         isValidOptionalString(data, 'downloadUrl', 600) &&
         isValidOptionalString(data, 'githubRepoUrl', 300) &&
         isValidOptionalString(data, 'githubReleaseTag', 60) &&
-        isValidOptionalString(data, 'iconKey', 60) &&
+        isValidIconKey(data) &&
         data.downloadCount is int && data.downloadCount >= 0 &&
         data.ratingAvg is number && data.ratingAvg >= 0 && data.ratingAvg <= 5 &&
         data.ratingCount is int && data.ratingCount >= 0 &&
@@ -244,8 +244,17 @@ service cloud.firestore {
         data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
         data.pricingType in ['free', 'paid'] &&
         data.priceBdt is number && data.priceBdt >= 0 && data.priceBdt <= 1000000 &&
-        isValidOptionalString(data, 'iconKey', 60) &&
+        isValidIconKey(data) &&
         isValidTimestamp(data.savedAt);
+    }
+
+    function isValidIconKey(data) {
+      return !('iconKey' in data) || data.iconKey == null || (
+        data.iconKey is string && (
+          data.iconKey.size() <= 60 ||
+          (data.iconKey.size() <= 80000 && data.iconKey.matches('^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$'))
+        )
+      );
     }
 
     function isValidAppReport(data) {

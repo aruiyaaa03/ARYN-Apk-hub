@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -26,13 +27,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -54,7 +58,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -642,6 +650,7 @@ internal fun CreateEditAppDialog(
     onSubmit: (ApplicationListing, submitOrPublish: Boolean) -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var shortDesc by remember { mutableStateOf(existing?.shortDescription ?: "") }
     var fullDesc by remember { mutableStateOf(existing?.fullDescription ?: "") }
@@ -656,8 +665,29 @@ internal fun CreateEditAppDialog(
     var githubRepo by remember { mutableStateOf(existing?.githubRepoUrl ?: "") }
     var githubTag by remember { mutableStateOf(existing?.githubReleaseTag ?: "") }
     var downloadUrl by remember { mutableStateOf(existing?.downloadUrl ?: existing?.builds?.firstOrNull()?.downloadUrl.orEmpty()) }
+    var iconKey by remember { mutableStateOf(existing?.iconKey) }
+    var isEncodingLogo by remember { mutableStateOf(false) }
+    var logoError by remember { mutableStateOf<String?>(null) }
     var inspectedPkg by remember { mutableStateOf<SelectedLocalPackage?>(null) }
     var inspectError by remember { mutableStateOf<String?>(null) }
+
+    val logoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            isEncodingLogo = true
+            logoError = null
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    MarketplaceLogic.encodeLogoFromUri(context, uri)
+                }
+                res.onSuccess { encoded ->
+                    iconKey = encoded
+                }.onFailure { e ->
+                    logoError = e.localizedMessage ?: "Could not load selected logo."
+                }
+                isEncodingLogo = false
+            }
+        }
+    }
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -689,6 +719,72 @@ internal fun CreateEditAppDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                // App Logo Picker (Gallery)
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            AppArtworkTile(
+                                iconKey = iconKey,
+                                appName = name.ifBlank { "App" },
+                                size = 60.dp
+                            )
+                            if (isEncodingLogo) {
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("App Logo", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                text = if (iconKey?.startsWith("data:image/") == true) "Custom gallery logo ready" else "Upload a PNG, JPG, or WebP from gallery",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (iconKey?.startsWith("data:image/") == true) ArynEmeraldDark else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        logoPicker.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                        )
+                                    },
+                                    enabled = !isEncodingLogo,
+                                    modifier = Modifier.testTag("pick_app_logo_button")
+                                ) {
+                                    Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(if (iconKey.isNullOrBlank()) "Upload Logo" else "Change Logo")
+                                }
+                                if (!iconKey.isNullOrBlank()) {
+                                    IconButton(
+                                        onClick = {
+                                            iconKey = null
+                                            logoError = null
+                                        },
+                                        modifier = Modifier.testTag("remove_app_logo_button")
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.DeleteOutline,
+                                            contentDescription = "Remove app logo",
+                                            tint = ArynCrimsonDark
+                                        )
+                                    }
+                                }
+                            }
+                            logoError?.let { err ->
+                                Text(err, style = MaterialTheme.typography.labelSmall, color = ArynCrimsonDark)
+                            }
+                        }
+                    }
+                }
+
                 OutlinedTextField(value = name, onValueChange = { name = it.take(80) }, label = { Text("App Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = shortDesc, onValueChange = { shortDesc = it.take(180) }, label = { Text("Short Summary (5–180 chars)") }, maxLines = 2, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = fullDesc, onValueChange = { fullDesc = it.take(3000) }, label = { Text("Full Description (10+ chars)") }, minLines = 2, maxLines = 4, modifier = Modifier.fillMaxWidth())
@@ -832,10 +928,12 @@ internal fun CreateEditAppDialog(
                         downloadUrl = cleanDownloadUrl.ifBlank { null },
                         githubRepoUrl = githubRepo,
                         githubReleaseTag = githubTag,
+                        iconKey = iconKey,
                         builds = newBuilds
                     )
                 }
-                val formValid = name.trim().length >= 2 &&
+                val formValid = !isEncodingLogo &&
+                    name.trim().length >= 2 &&
                     shortDesc.trim().length >= 5 &&
                     fullDesc.trim().length >= 10 &&
                     urlValid

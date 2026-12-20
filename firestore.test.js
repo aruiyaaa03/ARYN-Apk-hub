@@ -475,3 +475,29 @@ test("Wishlist owner isolation and app_reports moderation permissions", async ()
   );
 });
 
+test("App iconKey accepts safe base64 raster logos and rejects SVG or oversized garbage", async () => {
+  const adminDb = testEnv.authenticatedContext("admin_1", { email: ADMIN_EMAIL, email_verified: true }).firestore();
+
+  const validLogo = "data:image/webp;base64," + "A".repeat(120);
+  const badSvg = "data:image/svg+xml;base64," + "A".repeat(120);
+  const tooLarge = "data:image/png;base64," + "A".repeat(81000);
+
+  await assertSucceeds(
+    adminDb.collection("applications").doc("logo_ok").set({
+      ...validAppPayload("admin_1", "published"),
+      iconKey: validLogo,
+    })
+  );
+  await assertFails(
+    adminDb.collection("applications").doc("logo_svg").set({
+      ...validAppPayload("admin_1", "published"),
+      iconKey: badSvg,
+    })
+  );
+  await assertFails(
+    adminDb.collection("applications").doc("logo_huge").set({
+      ...validAppPayload("admin_1", "published"),
+      iconKey: tooLarge,
+    })
+  );
+});

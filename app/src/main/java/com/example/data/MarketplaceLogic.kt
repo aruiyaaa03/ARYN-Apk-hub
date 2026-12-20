@@ -1,9 +1,14 @@
 package com.example.data
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
+import android.util.Base64
 import com.google.firebase.Timestamp
+import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.security.MessageDigest
@@ -13,6 +18,8 @@ import java.util.Locale
 
 object MarketplaceLogic {
     val ADMIN_EMAILS = setOf("aruiyaaa03@gmail.com", "aruiyaaa007@gmail.com")
+    const val MAX_ICON_VALUE_LENGTH = 80_000
+    private val DATA_IMAGE_REGEX = Regex("^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$")
 
     val PLATFORMS = listOf("android", "windows", "macos", "linux", "ios")
 
@@ -161,6 +168,79 @@ object MarketplaceLogic {
             classification = classifyFileExtension(ext),
             isAllowedFormat = isAllowed
         )
+    }
+
+    fun sanitizeIconValue(raw: String?): String? {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        if (trimmed.length <= 60 && !trimmed.startsWith("data:")) return trimmed
+        if (trimmed.length <= MAX_ICON_VALUE_LENGTH && DATA_IMAGE_REGEX.matches(trimmed)) {
+            return trimmed
+        }
+        return null
+    }
+
+    fun encodeLogoFromUri(context: Context, uri: Uri): Result<String> = runCatching {
+        val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, boundsOpts)
+        } ?: error("Could not read selected image.")
+
+        val srcW = boundsOpts.outWidth
+        val srcH = boundsOpts.outHeight
+        if (srcW <= 0 || srcH <= 0) error("Unsupported image file.")
+
+        var sample = 1
+        while (srcW / (sample * 2) >= 256 && srcH / (sample * 2) >= 256) {
+            sample *= 2
+        }
+        val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
+        val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, decodeOpts)
+        } ?: error("Could not decode selected image.")
+
+        val attempts = listOf(
+            Triple(192, "webp", 82),
+            Triple(160, "webp", 72),
+            Triple(128, "jpeg", 78),
+            Triple(96, "jpeg", 68)
+        )
+
+        var encodedUri: String? = null
+        try {
+            for ((maxDim, mime, quality) in attempts) {
+                val scale = minOf(maxDim.toFloat() / decoded.width, maxDim.toFloat() / decoded.height, 1f)
+                val targetW = (decoded.width * scale).toInt().coerceAtLeast(1)
+                val targetH = (decoded.height * scale).toInt().coerceAtLeast(1)
+                val scaled = if (targetW != decoded.width || targetH != decoded.height) {
+                    Bitmap.createScaledBitmap(decoded, targetW, targetH, true)
+                } else {
+                    decoded
+                }
+                val out = ByteArrayOutputStream()
+                val format = when (mime) {
+                    "jpeg" -> Bitmap.CompressFormat.JPEG
+                    else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        Bitmap.CompressFormat.WEBP_LOSSY
+                    } else {
+                        @Suppress("DEPRECATION")
+                        Bitmap.CompressFormat.WEBP
+                    }
+                }
+                scaled.compress(format, quality, out)
+                if (scaled !== decoded) scaled.recycle()
+                val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                val candidate = "data:image/$mime;base64,$b64"
+                if (candidate.length <= MAX_ICON_VALUE_LENGTH) {
+                    encodedUri = candidate
+                    break
+                }
+            }
+        } finally {
+            decoded.recycle()
+        }
+
+        encodedUri ?: error("Image is too large even after compression. Please pick a simpler logo.")
     }
 
     fun slugify(name: String): String = name
